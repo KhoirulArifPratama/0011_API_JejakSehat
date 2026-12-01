@@ -9,6 +9,30 @@ import mysql from 'mysql2/promise';
 const app = express();
 app.use(cors()); app.use(express.json());
 const pool = mysql.createPool({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), database: process.env.DB_NAME, user: process.env.DB_USER, password: process.env.DB_PASSWORD, connectionLimit: 10, waitForConnections: true, connectTimeout: 5000 });
+const accessSecret = process.env.JWT_ACCESS_SECRET;
+const refreshSecret = process.env.JWT_REFRESH_SECRET;
+if (!accessSecret || !refreshSecret || accessSecret.startsWith('ganti_') || refreshSecret.startsWith('ganti_')) {
+  throw new Error('JWT_ACCESS_SECRET dan JWT_REFRESH_SECRET wajib diisi dengan secret yang aman');
+}
+const hashToken = token => crypto.createHash('sha256').update(token).digest('hex');
+const accessToken = user => jwt.sign({ id: user.id, role: user.role }, accessSecret, { expiresIn: '15m' });
+const refreshToken = user => jwt.sign({ id: user.id }, refreshSecret, { expiresIn: '7d' });
+const auth = (req, res, next) => {
+  const header = req.headers.authorization || '';
+  const [scheme, token] = header.split(' ');
+  if (scheme !== 'Bearer' || !token) return res.status(401).json({ message: 'Authorization Bearer token wajib diisi' });
+  try { req.user = jwt.verify(token, accessSecret); next(); } catch { res.status(401).json({ message: 'Access token tidak valid atau kedaluwarsa' }); }
+};
+const admin = (req, res, next) => req.user.role === 'ADMIN' ? next() : res.status(403).json({ message: 'Akses Admin diperlukan' });
+const asyncRoute = fn => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
+const validDate = value => {
+  if (!value) return true;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value && date <= new Date();
+};
+const validPhone = value => !value || /^[0-9 +\-]+$/.test(value);
+const validEmail = value => typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
 
 app.get('/', (_, res) => res.json({ service: 'JejakSehat API', status: 'ok', message: 'Backend aktif', health: '/api/health' }));
 app.get('/api/health', (_, res) => res.json({ service: 'JejakSehat API', status: 'ok' }));
