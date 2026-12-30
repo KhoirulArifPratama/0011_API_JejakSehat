@@ -54,11 +54,13 @@ REST API untuk aplikasi JejakSehat, yaitu aplikasi Android untuk mengelola rekam
    mysql -u root -p < schema.sql
    ```
 
-4. Buat akun admin awal.
+4. Isi data admin dan data demo lengkap.
 
    ```bash
-   npm run seed:admin
+   npm run seed:demo
    ```
+
+   Seeder demo membuat akun admin, dua akun pasien, 5 faskes, 7 anggota keluarga, 9 riwayat, 8 kunjungan, dan 9 metadata dokumen. Untuk hanya membuat akun admin, gunakan `npm run seed:admin`.
 
 5. Jalankan server.
 
@@ -92,6 +94,7 @@ Jangan commit file `.env`. Nilai secret yang diawali `ganti_` ditolak oleh serve
 | `npm start` | Menjalankan server. |
 | `npm run dev` | Menjalankan server dengan mode watch. |
 | `npm run seed:admin` | Membuat atau memperbarui akun admin. |
+| `npm run seed:demo` | Mengisi data demo lengkap (akun, faskes, anggota, riwayat, kunjungan, dokumen). |
 
 ## Endpoint
 
@@ -112,20 +115,22 @@ Semua endpoint selain register, login, dan refresh memerlukan header `Authorizat
 - Role `ADMIN` hanya boleh mengelola faskes dan tidak dapat mengakses data medis pasien.
 - Setiap data medis diperiksa kepemilikannya melalui `user_id` pemilik anggota keluarga.
 - Faskes dengan kombinasi nama dan kota yang sama ditolak `409`.
-- Telepon hanya menerima angka, spasi, `+`, dan `-`.
+- Nama pengguna hanya menerima huruf dan pemisah nama wajar; angka dan simbol ditolak.
+- Telepon hanya menerima angka, spasi, `+`, dan `-` dengan panjang 10-15 digit; nomor HP wajib diisi saat register.
 - Dokumen hanya menerima `image/jpeg` atau `image/png` dengan ukuran maksimal 5 MB.
 - Tanggal lahir, tanggal mulai riwayat, dan tanggal kunjungan tidak boleh di masa depan.
 
 Berkas gambar dokumen disimpan di perangkat Android; API hanya menyimpan metadata dokumen.
 
-## Akun Admin Demo
+## Akun Demo
 
-```text
-Email: admin@jejaksehat.local
-Password: Admin12345
-```
+| Peran | Email | Password |
+| --- | --- | --- |
+| Admin | `admin@jejaksehat.local` | `Admin12345` |
+| Pasien utama | `pasien@jejaksehat.local` | `Pasien12345` |
+| Pasien kedua | `budi@jejaksehat.local` | `Pasien12345` |
 
-Akun admin dibuat melalui `npm run seed:admin`, bukan melalui endpoint register publik.
+Akun admin dibuat melalui seeder, bukan melalui endpoint register publik. Jalankan `npm run seed:demo` untuk membuat seluruh akun dan data dummy, atau `npm run seed:admin` untuk akun admin saja.
 
 ## Status Implementasi
 

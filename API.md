@@ -18,6 +18,8 @@ Authorization: Bearer <access_token>
 | POST | `/auth/logout` | Mencabut refresh token aktif. |
 | GET | `/auth/me` | Membaca profil pengguna terautentikasi. |
 
+Body `POST /auth/register`: `nama` (3-100 karakter, hanya huruf dan pemisah nama wajar), `email` valid, `telepon` (wajib, 10-15 digit, boleh spasi/`+`/`-`), dan `password` (minimal 8 karakter, kombinasi huruf dan angka).
+
 ## Data Pengguna
 
 | Method | Endpoint | Akses | Keterangan |
