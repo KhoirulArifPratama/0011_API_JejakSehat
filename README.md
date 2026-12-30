@@ -139,4 +139,4 @@ Akun admin dibuat melalui `npm run seed:admin`, bukan melalui endpoint register 
 - [x] CRUD faskes dengan pembatasan role
 - [x] Seeder akun admin
 - [x] Validasi input dan penanganan konflik data
-- [ ] Pengujian otomatis endpoint dengan database uji
+- [x] Pengujian otomatis endpoint dengan database uji
