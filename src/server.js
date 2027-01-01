@@ -8,7 +8,7 @@ import mysql from 'mysql2/promise';
 
 const app = express();
 app.use(cors()); app.use(express.json());
-const pool = mysql.createPool({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), database: process.env.DB_NAME, user: process.env.DB_USER, password: process.env.DB_PASSWORD, connectionLimit: 10, waitForConnections: true, connectTimeout: 5000 });
+const pool = mysql.createPool({ host: process.env.DB_HOST, port: Number(process.env.DB_PORT || 3306), database: process.env.DB_NAME, user: process.env.DB_USER, password: process.env.DB_PASSWORD, dateStrings: ['DATE'], connectionLimit: 10, waitForConnections: true, connectTimeout: 5000 });
 const accessSecret = process.env.JWT_ACCESS_SECRET;
 const refreshSecret = process.env.JWT_REFRESH_SECRET;
 if (!accessSecret || !refreshSecret || accessSecret.startsWith('ganti_') || refreshSecret.startsWith('ganti_')) {
